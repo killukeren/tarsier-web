@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>TarsierSSO — Editorial Motion</title>
+<style>
+  html, body { margin: 0; background: #0B0B0C; display: grid; place-items: center; height: 100vh; overflow: hidden; }
+  canvas { width: min(100vw, 177.78vh); height: auto; max-height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080, FPS = 60, DUR = 18, FRAMES = FPS * DUR;
+window.W = W; window.H = H; window.FPS = FPS; window.FRAMES = FRAMES;
+window.CUES = [0, 3.2, 7.0, 10.8, 14.4];
+
+const cv = document.getElementById('c');
+cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+
+// Matte Obsidian + High-Contrast Warm Paper Ink + Restrained Vermilion Accent
+const BG = '#0B0B0C', RULE = '#26262B', INK = '#F5F5F2',
+      SUB = '#B8B8C0', MUTED = '#8A8A94', ACCENT = '#E85328', OK = '#34D399';
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const expoOut = t => { t = clamp(t); return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); };
+const quintInOut = t => { t = clamp(t); return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2; };
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawTsLogo(cx, cy, size, scale = 1) {
+  const s = (size / 64) * scale;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.translate(-32, -32);
+
+  rr(0, 0, 64, 64, 12);
+  ctx.fillStyle = '#141418';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#32323A';
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.moveTo(15.5, 12); ctx.lineTo(50.5, 12); ctx.lineTo(48, 18.5);
+  ctx.lineTo(35.5, 18.5); ctx.lineTo(35.5, 25.5); ctx.lineTo(28.5, 25.5);
+  ctx.lineTo(28.5, 18.5); ctx.lineTo(13, 18.5); ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(28.5, 39.5, 7, 11.5);
+
+  ctx.beginPath();
+  ctx.moveTo(24.5, 25.5); ctx.lineTo(20.5, 25.5);
+  ctx.bezierCurveTo(16.5, 25.5, 16.5, 32.5, 20.5, 32.5);
+  ctx.lineTo(43.5, 32.5);
+  ctx.bezierCurveTo(47.5, 32.5, 47.5, 36.5, 47.5, 41.5);
+  ctx.bezierCurveTo(47.5, 46.5, 45, 47.8, 40.5, 47.8);
+  ctx.lineTo(39, 47.8);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 6.8;
+  ctx.lineCap = 'butt';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function wipeText(text, x, y, font, color, p, align = 'left', boxW = 1700, boxH = 80) {
+  const ep = expoOut(p);
+  if (ep <= 0.001) return;
+  ctx.save();
+  const clipX = align === 'center' ? x - boxW / 2 : x;
+  ctx.beginPath();
+  ctx.rect(clipX, y - 6, boxW, boxH);
+  ctx.clip();
+  ctx.fillStyle = color;
+  ctx.font = font;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y + lerp(boxH * 0.65, 0, ep));
+  ctx.restore();
+}
+
+function drawFrameBase(t) {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+
+  // Crisp outer architectural frame
+  ctx.strokeStyle = '#1B1B20';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(52, 52, W - 104, H - 104);
+
+  // Bottom progress bar
+  const p = clamp(t / DUR);
+  ctx.fillStyle = '#1E1E24';
+  ctx.fillRect(52, H - 52, W - 104, 3);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(52, H - 52, (W - 104) * p, 3);
+}
+
+function drawTopBar() {
+  drawTsLogo(124, 102, 42, 1);
+  ctx.fillStyle = INK;
+  ctx.font = '700 24px system-ui, -apple-system, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText('TarsierSSO', 158, 102);
+
+  ctx.strokeStyle = RULE;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(104, 146);
+  ctx.lineTo(W - 104, 146);
+  ctx.stroke();
+}
+
+function drawHeadline(title, sub, pIn) {
+  wipeText(title, 104, 178, '700 54px system-ui, -apple-system, sans-serif', INK, pIn, 'left', 1712, 74);
+  wipeText(sub, 104, 248, '400 26px system-ui, -apple-system, sans-serif', SUB, prog(pIn, 0.12, 1), 'left', 1712, 46);
+}
+
+function drawTag(x, y, text, color = SUB) {
+  ctx.fillStyle = color;
+  ctx.font = '600 17px ui-monospace, SFMono-Regular, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y);
+}
+
+function drawSignal(x1, y1, x2, y2, p, label, isAccent = true) {
+  if (p <= 0) return;
+  const ep = quintInOut(clamp(p));
+  const cx = lerp(x1, x2, ep), cy = lerp(y1, y2, ep);
+
+  ctx.save();
+  ctx.strokeStyle = '#23232A';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.strokeStyle = isAccent ? ACCENT : INK;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(cx, cy);
+  ctx.stroke();
+
+  // Crisp moving diamond head
+  if (p < 0.99) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = isAccent ? ACCENT : INK;
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.restore();
+  }
+
+  if (label && ep > 0.12) {
+    wipeText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 38, '600 18px ui-monospace, SFMono-Regular, monospace', isAccent ? INK : SUB, prog(ep, 0.12, 0.55), 'center', 420, 32);
+  }
+  ctx.restore();
+}
+
+window.draw = function draw(frame) {
+  const t = frame / FPS;
+  drawFrameBase(t);
+
+  // SHOT 1: Kinetic Brand Intro (0.0s - 3.2s)
+  if (t < 3.45) {
+    const exitP = expoOut(prog(t, 2.85, 3.38));
+    const slideY = lerp(0, -48, exitP);
+
+    ctx.save();
+    ctx.globalAlpha = 1 - exitP;
+    ctx.translate(0, slideY);
+
+    const logoP = expoOut(prog(t, 0.05, 0.75));
+    drawTsLogo(W / 2, H * 0.34, 128, lerp(0.8, 1, logoP));
+
+    wipeText('TarsierSSO', W / 2, H * 0.45, '700 92px system-ui, -apple-system, sans-serif', INK, prog(t, 0.22, 0.92), 'center', 900, 114);
+
+    const ruleW = 120 * expoOut(prog(t, 0.55, 1.15));
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(W / 2 - ruleW / 2, H * 0.575, ruleW, 3);
+
+    wipeText('Zero-Trust Single Sign-On. No Bearer Tokens.', W / 2, H * 0.61, '400 32px system-ui, -apple-system, sans-serif', SUB, prog(t, 0.68, 1.32), 'center', 1100, 52);
+    ctx.restore();
+  }
+
+  // SHOT 2: 01 — Keypair EC P-256 & PAR Back-Channel (3.0s - 7.1s)
+  if (t >= 3.0 && t < 7.2) {
+    const lt = t - 3.2;
+    const enterP = prog(t, 3.0, 3.5);
+    const exitP = expoOut(prog(t, 6.7, 7.18));
+    const camX = lerp(48, 0, expoOut(enterP)) + lerp(0, -48, exitP);
+
+    ctx.save();
+    ctx.globalAlpha = expoOut(enterP) * (1 - exitP);
+    drawTopBar();
+    drawHeadline('Device Keypair & PAR Back-Channel', 'Authorization parameters are pushed server-to-server before redirect.', enterP);
+
+    ctx.translate(camX, 0);
+
+    // Left column: Client
+    const c1 = expoOut(prog(lt, 0.0, 0.5));
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(104, 354, 520 * c1, 3);
+    drawTag(104, 378, 'CLIENT · EC P-256 KEYPAIR', ACCENT);
+    wipeText('Local Keypair', 104, 414, '700 34px system-ui, sans-serif', INK, prog(lt, 0.08, 0.55), 'left', 520, 48);
+    wipeText('Private key never leaves the device.', 104, 466, '400 22px system-ui, sans-serif', SUB, prog(lt, 0.16, 0.62), 'left', 520, 36);
+
+    ctx.strokeStyle = RULE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(104, 535); ctx.lineTo(624, 535); ctx.stroke();
+
+    wipeText('code_challenge_method   S256', 104, 566, '500 20px ui-monospace, monospace', SUB, prog(lt, 0.25, 0.7), 'left', 540, 34);
+    wipeText('dpop_alg                ES256', 104, 610, '500 20px ui-monospace, monospace', SUB, prog(lt, 0.35, 0.8), 'left', 540, 34);
+    wipeText('client_id               app-b', 104, 654, '500 20px ui-monospace, monospace', INK, prog(lt, 0.45, 0.9), 'left', 540, 34);
+
+    // Right column: PAR Vault
+    const c2 = expoOut(prog(lt, 0.1, 0.6));
+    ctx.fillStyle = RULE;
+    ctx.fillRect(1296, 354, 520 * c2, 3);
+    drawTag(1296, 378, 'TARSIERSSO SERVER', SUB);
+    wipeText('PAR Vault (60s TTL)', 1296, 414, '700 34px system-ui, sans-serif', INK, prog(lt, 0.18, 0.65), 'left', 520, 48);
+    wipeText('Validates client and binds DPoP key.', 1296, 466, '400 22px system-ui, sans-serif', SUB, prog(lt, 0.26, 0.72), 'left', 520, 36);
+
+    if (lt > 1.8) {
+      ctx.strokeStyle = RULE; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1296, 535); ctx.lineTo(1816, 535); ctx.stroke();
+      drawTag(1296, 566, '201 CREATED', OK);
+      wipeText('request_uri: urn:ietf:params:...', 1296, 606, '500 20px ui-monospace, monospace', INK, prog(lt, 1.85, 2.3), 'left', 540, 34);
+      wipeText('expires_in: 60s', 1296, 650, '500 20px ui-monospace, monospace', SUB, prog(lt, 1.95, 2.4), 'left', 540, 34);
+    }
+
+    drawSignal(648, 455, 1272, 455, prog(lt, 0.65, 1.8), 'POST /api/oauth/par + DPoP', true);
+    drawSignal(1272, 625, 648, 625, prog(lt, 1.95, 3.0), 'request_uri (60s)', false);
+
+    ctx.restore();
+  }
+
+  // SHOT 3: 02 — FIDO2 Passkey & Token Binding (6.85s - 10.95s)
+  if (t >= 6.85 && t < 11.0) {
+    const lt = t - 7.0;
+    const enterP = prog(t, 6.85, 7.35);
+    const exitP = expoOut(prog(t, 10.5, 10.98));
+    const camX = lerp(48, 0, expoOut(enterP)) + lerp(0, -48, exitP);
+
+    ctx.save();
+    ctx.globalAlpha = expoOut(enterP) * (1 - exitP);
+    drawTopBar();
+    drawHeadline('Passwordless Passkey & Bound Tokens', 'FIDO2 biometric check, followed by Opaque and Rotating Refresh Tokens.', enterP);
+
+    ctx.translate(camX, 0);
+
+    // Left: FIDO2 Verification
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(104, 354, 710, 3);
+    drawTag(104, 378, 'WEBAUTHN / FIDO2 ASSERTION', ACCENT);
+
+    const verifyP = prog(lt, 0.2, 1.45);
+    const doneP = expoOut(prog(lt, 1.45, 1.95));
+
+    const rx = 188, ry = 545;
+    ctx.beginPath();
+    ctx.arc(rx, ry, 58, 0, Math.PI * 2);
+    ctx.strokeStyle = RULE;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(rx, ry, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * expoOut(verifyP));
+    ctx.strokeStyle = doneP > 0.4 ? OK : ACCENT;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    if (doneP > 0) {
+      ctx.save();
+      ctx.strokeStyle = OK;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rx - 20, ry + 2);
+      ctx.lineTo(rx - 5, ry + 16);
+      ctx.lineTo(rx + 22, ry - 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    if (doneP < 0.5) {
+      ctx.fillStyle = INK; ctx.font = '700 32px system-ui, sans-serif';
+      ctx.fillText('Verifying Passkey...', 284, 434);
+    } else {
+      wipeText('Device Verified', 284, 434, '700 32px system-ui, sans-serif', OK, prog(lt, 1.45, 1.95), 'left', 520, 44);
+    }
+
+    wipeText('rpIdHash === sha256(host)', 284, 502, '500 20px ui-monospace, monospace', SUB, prog(lt, 0.3, 0.7), 'left', 520, 32);
+    wipeText('User Present (UP) === 1', 284, 546, '500 20px ui-monospace, monospace', SUB, prog(lt, 0.6, 1.0), 'left', 520, 32);
+    wipeText('ECDSA SHA-256 signature valid', 284, 590, '500 20px ui-monospace, monospace', INK, prog(lt, 0.9, 1.35), 'left', 520, 32);
+
+    // Right: Token Rows
+    ctx.fillStyle = RULE;
+    ctx.fillRect(1020, 354, 796, 3);
+    drawTag(1020, 378, 'POST /api/oauth/token', SUB);
+    wipeText('Bound Device Tokens', 1020, 414, '700 34px system-ui, sans-serif', INK, prog(lt, 0.2, 0.7), 'left', 760, 48);
+
+    if (lt > 1.4) {
+      ctx.strokeStyle = RULE; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1020, 492); ctx.lineTo(1816, 492); ctx.stroke();
+      drawTag(1020, 518, 'OPAQUE ACCESS TOKEN · 5 MIN', ACCENT);
+      wipeText('sso_at_8fK2mP9x...   [cnf.jkt bound]', 1020, 554, '600 22px ui-monospace, monospace', INK, prog(lt, 1.45, 1.95), 'left', 790, 36);
+
+      ctx.strokeStyle = RULE; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1020, 622); ctx.lineTo(1816, 622); ctx.stroke();
+      drawTag(1020, 648, 'ROTATING REFRESH TOKEN · GEN 1', OK);
+      wipeText('sso_rt_9xP1wR4n...   [reuse = revoke]', 1020, 684, '600 22px ui-monospace, monospace', INK, prog(lt, 1.7, 2.2), 'left', 790, 36);
+    }
+
+    drawSignal(840, 545, 996, 545, prog(lt, 1.1, 1.8), 'code', true);
+
+    ctx.restore();
+  }
+
+  // SHOT 4: 03 — Phantom Token & Pairwise ID (10.65s - 14.55s)
+  if (t >= 10.65 && t < 14.6) {
+    const lt = t - 10.8;
+    const enterP = prog(t, 10.65, 11.15);
+    const exitP = expoOut(prog(t, 14.1, 14.58));
+    const camX = lerp(48, 0, expoOut(enterP)) + lerp(0, -48, exitP);
+
+    ctx.save();
+    ctx.globalAlpha = expoOut(enterP) * (1 - exitP);
+    drawTopBar();
+    drawHeadline('Introspection & Pairwise ID (PPID)', 'Gateway exchanges Opaque Tokens for 60s internal JWTs with isolated app IDs.', enterP);
+
+    ctx.translate(camX, 0);
+
+    // Left: Client Token
+    ctx.fillStyle = RULE; ctx.fillRect(104, 440, 360, 3);
+    drawTag(104, 464, 'CLIENT HOLDER', SUB);
+    wipeText('Opaque Token', 104, 500, '700 30px system-ui, sans-serif', INK, prog(lt, 0.05, 0.5), 'left', 360, 44);
+    wipeText('sso_at_8fK2mP9x...', 104, 550, '500 20px ui-monospace, monospace', ACCENT, prog(lt, 0.15, 0.6), 'left', 360, 34);
+
+    // Center: Gateway
+    ctx.fillStyle = ACCENT; ctx.fillRect(680, 405, 440, 3);
+    drawTag(680, 429, 'POST /api/oauth/introspect', ACCENT);
+    wipeText('Phantom Gateway', 680, 465, '700 32px system-ui, sans-serif', INK, prog(lt, 0.15, 0.65), 'left', 440, 46);
+    wipeText('Exchanges active session for 60s JWT.', 680, 515, '400 21px system-ui, sans-serif', SUB, prog(lt, 0.25, 0.75), 'left', 440, 36);
+
+    const scan = (lt * 0.9) % 1;
+    ctx.fillStyle = '#1E1E24'; ctx.fillRect(680, 595, 440, 3);
+    ctx.fillStyle = ACCENT; ctx.fillRect(680 + scan * 310, 595, 130, 3);
+
+    // Right: Two App PPIDs
+    ctx.fillStyle = ACCENT; ctx.fillRect(1330, 355, 486, 3);
+    drawTag(1330, 379, 'APP A · sector: app-a.test', ACCENT);
+    wipeText('sub: "ITt-udBUc5YP..."', 1330, 415, '600 24px ui-monospace, monospace', INK, prog(lt, 1.3, 1.85), 'left', 486, 38);
+    wipeText('Unique ID scoped to App A', 1330, 460, '400 20px system-ui, sans-serif', SUB, prog(lt, 1.4, 1.95), 'left', 486, 32);
+
+    ctx.fillStyle = OK; ctx.fillRect(1330, 585, 486, 3);
+    drawTag(1330, 609, 'APP B · sector: app-b.test', OK);
+    wipeText('sub: "9xKmQp72LzR8..."', 1330, 645, '600 24px ui-monospace, monospace', INK, prog(lt, 1.5, 2.05), 'left', 486, 38);
+    wipeText('Same user, untraceable across apps', 1330, 690, '400 20px system-ui, sans-serif', SUB, prog(lt, 1.6, 2.15), 'left', 486, 32);
+
+    drawSignal(488, 520, 656, 520, prog(lt, 0.35, 1.2), 'Opaque', true);
+    drawSignal(1144, 485, 1306, 425, prog(lt, 1.3, 2.3), 'PPID A', true);
+    drawSignal(1144, 555, 1306, 655, prog(lt, 1.5, 2.5), 'PPID B', false);
+
+    ctx.restore();
+  }
+
+  // SHOT 5: 04 — Race Condition Guard & Finale (14.25s - 18.0s)
+  if (t >= 14.25) {
+    const lt = t - 14.4;
+    const enterP = prog(t, 14.25, 14.75);
+
+    ctx.save();
+    ctx.globalAlpha = expoOut(enterP);
+    drawTopBar();
+    drawHeadline('Race-Condition Guard & Instant Revoke', 'Parallel requests are row-locked in database; session revocation is immediate.', enterP);
+
+    // 10-lane parallel race visualizer on left + 2 crisp rules on right
+    const laneX1 = 104, laneGate = 470, laneEnd = 630;
+    drawTag(104, 344, '10X PARALLEL REQUESTS  ->  lockForUpdate()', ACCENT);
+    ctx.strokeStyle = ACCENT; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(laneGate, 382); ctx.lineTo(laneGate, 562); ctx.stroke();
+
+    for (let i = 0; i < 10; i++) {
+      const y = 386 + i * 19;
+      const rp = quintInOut(prog(lt, 0.05 + i * 0.025, 0.85 + i * 0.025));
+      const isWinner = i === 0;
+      const targetX = isWinner ? lerp(laneX1, laneEnd, rp) : lerp(laneX1, laneGate - 10, clamp(rp * 1.15));
+
+      ctx.strokeStyle = isWinner ? OK : (rp > 0.85 ? '#3A3A44' : MUTED);
+      ctx.lineWidth = isWinner ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(laneX1, y);
+      ctx.lineTo(targetX, y);
+      ctx.stroke();
+
+      if (rp > 0.85) {
+        ctx.fillStyle = isWinner ? OK : MUTED;
+        ctx.font = '600 14px ui-monospace, monospace';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(isWinner ? '200 OK' : '400', isWinner ? laneEnd + 14 : laneGate + 14, y);
+      }
+    }
+
+    // Center & Right columns
+    ctx.fillStyle = RULE; ctx.fillRect(790, 344, 460, 3);
+    drawTag(790, 368, 'ROW-LEVEL LOCK', SUB);
+    wipeText('DB::transaction()', 790, 404, '700 32px system-ui, sans-serif', INK, prog(lt, 0.2, 0.7), 'left', 460, 46);
+    wipeText('1 code can only be exchanged once.', 790, 456, '400 21px system-ui, sans-serif', SUB, prog(lt, 0.3, 0.8), 'left', 460, 36);
+
+    ctx.fillStyle = RULE; ctx.fillRect(1340, 344, 476, 3);
+    drawTag(1340, 368, 'INSTANT REVOCATION', SUB);
+    wipeText('Logout All Devices', 1340, 404, '700 32px system-ui, sans-serif', INK, prog(lt, 0.35, 0.85), 'left', 476, 46);
+    wipeText('All tokens immediately return active: false.', 1340, 456, '400 21px system-ui, sans-serif', SUB, prog(lt, 0.45, 0.95), 'left', 476, 36);
+
+    // Clean End-Card
+    const endP = expoOut(prog(lt, 0.85, 1.65));
+    const endY = 635 + lerp(28, 0, endP);
+    ctx.save();
+    ctx.strokeStyle = RULE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(104, endY); ctx.lineTo(1816, endY); ctx.stroke();
+
+    drawTsLogo(156, endY + 114, 92, lerp(0.86, 1, endP));
+    wipeText('TarsierSSO by Faizdevs', 238, endY + 66, '700 48px system-ui, -apple-system, sans-serif', INK, prog(lt, 0.95, 1.6), 'left', 900, 62);
+    wipeText('Zero-Trust Single Sign-On  ·  Laravel 13  ·  WebCrypto DPoP  ·  FIDO2 Passkey', 238, endY + 130, '400 24px system-ui, -apple-system, sans-serif', SUB, prog(lt, 1.1, 1.75), 'left', 1200, 40);
+
+    const ruleW = 104 * expoOut(prog(lt, 1.25, 2.0));
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(1712, endY + 112, ruleW, 3);
+    ctx.restore();
+
+    ctx.restore();
+  }
+};
+
+// Crisp 120 BPM Electronic Soundtrack
+window.SCORE = function SCORE(ac) {
+  const master = ac.createGain();
+  master.gain.value = 0.72;
+  master.connect(ac.destination);
+
+  const noiseLen = Math.floor(ac.sampleRate * 1.0);
+  const noiseBuf = ac.createBuffer(1, noiseLen, ac.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < noiseLen; i++) data[i] = Math.random() * 2 - 1;
+
+  for (let t = 0; t < DUR - 0.5; t += 0.5) {
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(115, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(0.30, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t + 0.26);
+
+    const hatT = t + 0.25;
+    if (hatT < DUR - 0.3) {
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 7800;
+      const hg = ac.createGain();
+      hg.gain.setValueAtTime(0.055, hatT);
+      hg.gain.exponentialRampToValueAtTime(0.0005, hatT + 0.05);
+      src.connect(hp); hp.connect(hg); hg.connect(master);
+      src.start(hatT); src.stop(hatT + 0.06);
+    }
+  }
+
+  const chords = [
+    [220.00, 261.63, 329.63, 440.00],
+    [246.94, 293.66, 369.99, 493.88],
+    [261.63, 329.63, 392.00, 523.25],
+    [293.66, 349.23, 440.00, 587.33],
+    [329.63, 392.00, 493.88, 659.25],
+  ];
+
+  window.CUES.forEach((sec, idx) => {
+    if (idx > 0) {
+      const wSrc = ac.createBufferSource();
+      wSrc.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass'; bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(280, Math.max(0, sec - 0.35));
+      bp.frequency.exponentialRampToValueAtTime(2200, sec + 0.05);
+      const wg = ac.createGain();
+      wg.gain.setValueAtTime(0.001, Math.max(0, sec - 0.35));
+      wg.gain.linearRampToValueAtTime(0.15, sec);
+      wg.gain.exponentialRampToValueAtTime(0.001, sec + 0.22);
+      wSrc.connect(bp); bp.connect(wg); wg.connect(master);
+      wSrc.start(Math.max(0, sec - 0.35)); wSrc.stop(sec + 0.25);
+    }
+
+    const chord = chords[idx % chords.length];
+    chord.forEach((freq, nIdx) => {
+      const start = sec + nIdx * 0.085;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = nIdx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(nIdx === 0 ? 0.16 : 0.11, start + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0005, start + 1.35);
+      osc.connect(g); g.connect(master);
+      osc.start(start); osc.stop(start + 1.4);
+    });
+  });
+
+  [220.00, 329.63, 440.00, 523.25].forEach((freq) => {
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, 15.8);
+    g.gain.setValueAtTime(0.001, 15.8);
+    g.gain.linearRampToValueAtTime(0.10, 16.4);
+    g.gain.exponentialRampToValueAtTime(0.0005, 17.95);
+    osc.connect(g); g.connect(master);
+    osc.start(15.8); osc.stop(18.0);
+  });
+};
+
+if (!location.search.includes('render')) {
+  let f = 0, last = performance.now();
+  const loop = (now) => {
+    if (now - last >= 1000 / FPS) {
+      last = now;
+      window.draw(f % FRAMES);
+      f++;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  window.addEventListener('click', () => {
+    f = 0;
+    const ac = new AudioContext();
+    window.SCORE(ac);
+  }, { once: true });
+}
+</script>
+</body>
+</html>
