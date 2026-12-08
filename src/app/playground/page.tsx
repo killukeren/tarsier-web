@@ -217,8 +217,16 @@ export default function PlaygroundPage() {
             <TsLogo className="h-8 w-8" />
             <span className="text-base font-semibold tracking-tight text-white">TarsierSSO</span>
           </a>
-          <div className="flex items-center gap-4 text-sm text-zinc-400">
+          <div className="flex items-center gap-3.5 text-sm text-zinc-400">
             <a href="/" className="transition-colors hover:text-white">Dokumentasi</a>
+            <a
+              href="https://packagist.org/packages/faizdevs/tarsier-sso"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs text-zinc-400 transition-colors hover:text-white"
+            >
+              v1.0
+            </a>
             <a
               href="https://github.com/killukeren/tarsier-sso"
               target="_blank"

@@ -457,7 +457,15 @@ const HomeApp: React.FC = () => {
             <a href="/playground" className="transition-colors hover:text-white">Playground</a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <a
+              href="https://packagist.org/packages/faizdevs/tarsier-sso"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs text-zinc-400 transition-colors hover:text-white"
+            >
+              v1.0
+            </a>
             <a
               href="https://github.com/killukeren/tarsier-sso"
               target="_blank"
