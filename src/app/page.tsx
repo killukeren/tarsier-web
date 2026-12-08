@@ -633,8 +633,8 @@ const HomeApp: React.FC = () => {
               {guideStep === "install" && (
                 <>
                   <p className="text-lg font-normal leading-relaxed text-zinc-400 sm:text-xl">
-                    <strong className="font-semibold text-white">Pasang di Laravel baru lewat satu perintah Composer.</strong>{" "}
-                    Package tersedia resmi di Packagist dan GitHub. Jalankan CLI untuk setup konfigurasi, migrasi, user, dan OAuth client.
+                    <strong className="font-semibold text-white">Pasang Server SSO di Laravel baru lewat satu perintah Composer.</strong>{" "}
+                    Package <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-sso</code> berperan sebagai <strong>Server Pusat Login</strong> (halaman <code className="font-mono text-xs text-zinc-200">/login</code>, Passkey FIDO2, &amp; token). Untuk aplikasi client-nya (App A, App B, App C), gunakan <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-client-laravel</code> di tab <strong>Integrasi Laravel (PHP)</strong>.
                   </p>
                   <div className="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
                     {["PHP 8.3+", "Laravel 12 / 13", "PostgreSQL / MySQL / SQLite", "HTTPS (FIDO2 Passkey)"].map((req) => (
@@ -750,20 +750,34 @@ TARSIER_REDIRECT_URI=https://app-b.test/sso/callback`}
               {guideStep === "laravel" && (
                 <>
                   <p className="text-lg font-normal leading-relaxed text-zinc-400 sm:text-xl">
-                    <strong className="font-semibold text-white">Integrasi backend Laravel dalam 2 langkah.</strong>{" "}
-                    Buat service khusus untuk menandatangani request DPoP, lalu daftarkan route <code className="font-mono text-sm text-zinc-200">/sso/login</code> dan <code className="font-mono text-sm text-zinc-200">/sso/callback</code>.
+                    <strong className="font-semibold text-white">Integrasi aplikasi client Laravel tanpa copy-paste.</strong>{" "}
+                    Pasang SDK <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-client-laravel</code> di tiap aplikasi client (App A, App B, App C) untuk mendapatkan route <code className="font-mono text-sm text-zinc-200">/sso/login</code>, <code className="font-mono text-sm text-zinc-200">/sso/callback</code>, keypair DPoP otomatis, dan middleware <code className="font-mono text-sm text-zinc-200">tarsier.auth</code>.
                   </p>
                   <div className="space-y-6">
                     <div>
                       <p className="mb-2 text-sm text-zinc-400">
-                        <strong className="text-white">1. Buat service klien SSO.</strong>{" "}
-                        Pastikan private key EC P-256 sudah tersimpan di <code className="font-mono text-xs text-zinc-200">storage/app/tarsier_dpop.pem</code> agar service bisa membuat proof DPoP.
+                        <strong className="text-white">Cara Cepat (Client SDK Siap Pakai).</strong>{" "}
+                        Jalankan 2 perintah di project aplikasi client, lalu proteksi route dengan middleware <code className="font-mono text-xs text-zinc-200">tarsier.auth</code>.
+                      </p>
+                      <CodeBlock
+                        filename="terminal + routes/web.php"
+                        language="Shell / PHP"
+                        code={`composer require faizdevs/tarsier-client-laravel
+php artisan tarsier-client:install
+
+Route::middleware('tarsier.auth')->get('/dashboard', fn () => session('tarsier_user'));`}
+                      />
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm text-zinc-400">
+                        <strong className="text-white">Alternatif Manual 1. Buat service klien SSO.</strong>{" "}
+                        Jika tidak memakai Client SDK, simpan private key EC P-256 di <code className="font-mono text-xs text-zinc-200">storage/app/tarsier_dpop.pem</code>.
                       </p>
                       <CodeBlock code={laravelStep1Helper} filename="app/Services/TarsierSsoClient.php" language="PHP / Laravel" />
                     </div>
                     <div>
                       <p className="mb-2 text-sm text-zinc-400">
-                        <strong className="text-white">2. Daftarkan route login dan callback.</strong>{" "}
+                        <strong className="text-white">Alternatif Manual 2. Daftarkan route login dan callback.</strong>{" "}
                         Inject <code className="font-mono text-xs text-zinc-200">TarsierSsoClient</code> untuk mengarahkan user ke server SSO dan menukar code menjadi data profil.
                       </p>
                       <CodeBlock code={laravelStep2Routes} filename="routes/web.php" language="PHP / Laravel" />
