@@ -68,14 +68,14 @@
         },
         "responses": {
           "201": {
-            "description": "PAR berhasil dibuat (berlaku 60 detik)",
+            "description": "PAR berhasil dibuat (berlaku 180 detik)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "request_uri": { "type": "string", "example": "urn:ietf:params:oauth:request_uri:8xLOxBtZp8..." },
-                    "expires_in": { "type": "integer", "example": 60 }
+                    "expires_in": { "type": "integer", "example": 180 }
                   }
                 }
               }
