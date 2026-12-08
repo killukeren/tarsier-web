@@ -790,14 +790,30 @@ php artisan tarsier:client`}
                     <strong className="font-semibold text-white">Tanpa client_secret statis yang rawan bocor.</strong>{" "}
                     Keamanan aplikasi client dijaga oleh DPoP Keypair (Private Key milik client) dan PKCE S256. Daftarkan client langsung lewat CLI <code className="font-mono text-sm text-zinc-200">tarsier:client</code>.
                   </p>
+                  <div className="space-y-2 text-sm leading-relaxed text-zinc-400">
+                    <p>
+                      <strong className="text-zinc-200">Banyak aplikasi (<code className="font-mono text-xs">app-a</code>, <code className="font-mono text-xs">app-b</code>, <code className="font-mono text-xs">app-c</code>):</strong>{" "}
+                      Jalankan <code className="font-mono text-xs text-zinc-200">php artisan tarsier:client</code> satu kali untuk masing-masing aplikasi agar tiap aplikasi punya <code className="font-mono text-xs text-zinc-200">client_id</code> dan <code className="font-mono text-xs text-zinc-200">sector_identifier</code> (Pairwise ID) sendiri.
+                    </p>
+                    <p>
+                      <strong className="text-zinc-200">Multiple Redirect URI dalam satu aplikasi:</strong>{" "}
+                      Pisahkan beberapa callback URL dengan koma pada <code className="font-mono text-xs text-zinc-200">--redirect</code> (misalnya untuk URL lokal dan production).
+                    </p>
+                  </div>
                   <div className="space-y-5">
                     <CodeBlock
                       filename="terminal"
                       language="Shell"
                       code={`php artisan tarsier:client \\
+  --name="App A" \\
+  --id="app-a" \\
+  --redirect="https://app-a.test/sso/callback,http://localhost:8001/sso/callback" \\
+  --sector="app-a.test"
+
+php artisan tarsier:client \\
   --name="App B" \\
   --id="app-b" \\
-  --redirect="https://app-b.test/sso/callback" \\
+  --redirect="https://app-b.test/sso/callback,http://localhost:8002/sso/callback" \\
   --sector="app-b.test"`}
                     />
                     <CodeBlock
