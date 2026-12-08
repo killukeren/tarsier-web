@@ -767,6 +767,24 @@ php artisan tarsier-client:install
 
 Route::middleware('tarsier.auth')->get('/dashboard', fn () => session('tarsier_user'));`}
                       />
+                      <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                        <a
+                          href="https://packagist.org/packages/faizdevs/tarsier-client-laravel"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-md border border-white/15 bg-white/[0.03] px-3 py-1.5 font-mono text-zinc-200 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+                        >
+                          Packagist: faizdevs/tarsier-client-laravel ↗
+                        </a>
+                        <a
+                          href="https://github.com/killukeren/tarsier-client-laravel"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-md border border-white/15 bg-white/[0.03] px-3 py-1.5 font-mono text-zinc-200 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+                        >
+                          GitHub: killukeren/tarsier-client-laravel ↗
+                        </a>
+                      </div>
                     </div>
                     <div>
                       <p className="mb-2 text-sm text-zinc-400">
