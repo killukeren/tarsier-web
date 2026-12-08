@@ -634,7 +634,7 @@ const HomeApp: React.FC = () => {
                 <>
                   <p className="text-lg font-normal leading-relaxed text-zinc-400 sm:text-xl">
                     <strong className="font-semibold text-white">Pasang Server SSO di Laravel baru lewat satu perintah Composer.</strong>{" "}
-                    Package <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-sso</code> berperan sebagai <strong>Server Pusat Login</strong> (halaman <code className="font-mono text-xs text-zinc-200">/login</code>, Passkey FIDO2, &amp; token). Untuk aplikasi client-nya (App A, App B, App C), gunakan <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-client-laravel</code> di tab <strong>Integrasi Laravel (PHP)</strong>.
+                    Package faizdevs/tarsier-sso berperan sebagai server pusat login, Passkey FIDO2, dan manajemen token. Untuk aplikasi client (App A, App B, App C), pasang faizdevs/tarsier-client-laravel di tab Integrasi Laravel.
                   </p>
                   <div className="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
                     {["PHP 8.3+", "Laravel 12 / 13", "PostgreSQL / MySQL / SQLite", "HTTPS (FIDO2 Passkey)"].map((req) => (
@@ -751,7 +751,7 @@ TARSIER_REDIRECT_URI=https://app-b.test/sso/callback`}
                 <>
                   <p className="text-lg font-normal leading-relaxed text-zinc-400 sm:text-xl">
                     <strong className="font-semibold text-white">Integrasi aplikasi client Laravel tanpa copy-paste.</strong>{" "}
-                    Pasang SDK <code className="font-mono text-sm text-zinc-200">faizdevs/tarsier-client-laravel</code> di tiap aplikasi client (App A, App B, App C) untuk mendapatkan route <code className="font-mono text-sm text-zinc-200">/sso/login</code>, <code className="font-mono text-sm text-zinc-200">/sso/callback</code>, keypair DPoP otomatis, dan middleware <code className="font-mono text-sm text-zinc-200">tarsier.auth</code>.
+                    Pasang SDK faizdevs/tarsier-client-laravel di tiap aplikasi client untuk mendapatkan route login, callback, keypair DPoP otomatis, dan middleware proteksi.
                   </p>
                   <div className="space-y-6">
                     <div>
