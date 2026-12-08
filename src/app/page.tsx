@@ -522,7 +522,7 @@ const HomeApp: React.FC = () => {
             <div className="relative mx-auto rounded-t-[16px] border border-white/15 bg-gradient-to-b from-[#1a1a1f] to-[#101014] p-2 pb-3 shadow-[0_28px_80px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] sm:rounded-t-[22px] sm:p-3.5 sm:pb-5">
               {/* Top Webcam Dot + Fullscreen link */}
               <div className="mb-2 flex items-center justify-between px-2">
-                <span className="font-mono text-[10px] text-zinc-500">tarsier-sso-flow.gif</span>
+                <span />
                 <div className="hidden h-1.5 w-12 rounded-sm bg-zinc-800/90 sm:block" />
                 <a
                   href="/motion/tarsier-sso-flow.html"
