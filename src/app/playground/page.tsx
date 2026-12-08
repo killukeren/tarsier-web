@@ -216,9 +216,6 @@ export default function PlaygroundPage() {
           <a href="/" className="flex items-center gap-3">
             <TsLogo className="h-8 w-8" />
             <span className="text-base font-semibold tracking-tight text-white">TarsierSSO</span>
-            <span className="hidden rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 sm:inline-flex">
-              Interactive Flow
-            </span>
           </a>
           <div className="flex items-center gap-4 text-sm text-zinc-400">
             <a href="/" className="transition-colors hover:text-white">Dokumentasi</a>
@@ -349,7 +346,7 @@ export default function PlaygroundPage() {
                   {authCode && (
                     <div className="flex items-center gap-2.5 rounded-xl border border-white/10 border-l-2 border-l-emerald-500/80 bg-white/[0.04] px-3.5 py-2.5 text-xs text-zinc-200 backdrop-blur-md">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                      <span>Authorization code diterima (<code className="font-mono">{authCode}</code>)! Lanjut ke Step 04.</span>
+                      <span className="min-w-0 break-words">Authorization code diterima (<code className="break-all font-mono">{authCode}</code>)! Lanjut ke Step 04.</span>
                     </div>
                   )}
                 </CardContent>
