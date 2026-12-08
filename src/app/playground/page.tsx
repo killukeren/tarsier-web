@@ -202,7 +202,7 @@ export default function PlaygroundPage() {
     }`;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-[#f4f4f2] selection:bg-[#FF4F18]/30">
+    <div className="min-h-screen overflow-x-hidden bg-[#0a0a0c] text-[#f4f4f2] selection:bg-[#FF4F18]/30">
       <div
         className="pointer-events-none fixed inset-x-0 top-0 h-[520px] opacity-55"
         style={{
@@ -216,7 +216,7 @@ export default function PlaygroundPage() {
           <a href="/" className="flex items-center gap-3">
             <TsLogo className="h-8 w-8" />
             <span className="text-base font-semibold tracking-tight text-white">TarsierSSO</span>
-            <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+            <span className="hidden rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 sm:inline-flex">
               Interactive Flow
             </span>
           </a>
@@ -252,13 +252,13 @@ export default function PlaygroundPage() {
           </div>
         )}
 
-        <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border border-white/[0.1] bg-white/[0.03] p-3 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-              <div className="mb-2 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="grid gap-8 lg:grid-cols-[260px_1fr] lg:gap-10">
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-2xl border border-white/[0.1] bg-white/[0.03] p-2.5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-3">
+              <div className="mb-2 hidden px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400 lg:block">
                 Alur Autentikasi
               </div>
-              <div className="space-y-1">
+              <div className="flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:pb-0">
                 {FLOW_STEPS.map((step) => {
                   const Icon = step.icon;
                   const isActive = activeStep === step.id;
@@ -267,7 +267,7 @@ export default function PlaygroundPage() {
                       key={step.id}
                       type="button"
                       onClick={() => scrollToStep(step.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
+                      className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all lg:w-full lg:gap-3 lg:py-2.5 ${
                         isActive
                           ? "bg-[#FF4F18] text-white shadow-sm"
                           : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
@@ -275,8 +275,8 @@ export default function PlaygroundPage() {
                     >
                       <Icon className="h-4 w-4 shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold">{step.num}. {step.title}</div>
-                        <div className={`truncate text-[11px] ${isActive ? "text-white/80" : "text-zinc-500"}`}>
+                        <div className="whitespace-nowrap text-xs font-semibold">{step.num}. {step.title}</div>
+                        <div className={`hidden truncate text-[11px] lg:block ${isActive ? "text-white/80" : "text-zinc-500"}`}>
                           {step.subtitle}
                         </div>
                       </div>
@@ -287,7 +287,7 @@ export default function PlaygroundPage() {
             </div>
           </aside>
 
-          <div className="min-w-0 space-y-24 pb-32">
+          <div className="min-w-0 space-y-10 pb-16 sm:space-y-24 sm:pb-32">
             <section id="flow-1" className="scroll-mt-28">
               <Card className={cardClass("flow-1")}>
                 <CardHeader>
@@ -412,7 +412,7 @@ export default function PlaygroundPage() {
 
       <footer className="border-t border-white/[0.08] pt-8 pb-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="h-40 w-full sm:h-56 md:h-64">
+          <div className="h-28 w-full sm:h-48 md:h-64">
             <FluidType
               lines={["TARSIERSSO"]}
               colors={["#1e293b", "#94a3b8", "#c2410c", "#FF4F18"]}
@@ -431,7 +431,7 @@ export default function PlaygroundPage() {
               <span>© {new Date().getFullYear()} TarsierSSO. All rights reserved.</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-zinc-400">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-zinc-400">
               <a href="/#produk" className="transition-colors hover:text-white">Produk</a>
               <a href="/#logika" className="transition-colors hover:text-white">Arsitektur</a>
               <a href="/docs" className="transition-colors hover:text-white">API Docs</a>

@@ -13,7 +13,8 @@ import {
   CheckCircle2,
   Layers,
   ArrowRight,
-  PlayCircle,
+  Menu,
+  X,
 } from "lucide-react";
 
 type LogicTab = "auth" | "race" | "phantom";
@@ -427,9 +428,10 @@ app.get("/api/profile", verifyTarsierToken, (req, res) => {
 const HomeApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<LogicTab>("auth");
   const [guideStep, setGuideStep] = useState<GuideStep>("install");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-[#f4f4f2] selection:bg-[#FF4F18]/30">
+    <div className="min-h-screen overflow-x-hidden bg-[#0a0a0c] text-[#f4f4f2] selection:bg-[#FF4F18]/30">
       {/* Subtle top ambient glow for glass refraction */}
       <div
         className="pointer-events-none fixed inset-x-0 top-0 h-[560px] opacity-60"
@@ -455,51 +457,73 @@ const HomeApp: React.FC = () => {
             <a href="/playground" className="transition-colors hover:text-white">Playground</a>
           </nav>
 
-          <a
-            href="https://github.com/killukeren/tarsier-sso"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TarsierSSO on GitHub"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
-            </svg>
-          </a>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://github.com/killukeren/tarsier-sso"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TarsierSSO on GitHub"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white md:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav className="border-t border-white/[0.08] bg-[#0a0a0c]/95 px-4 py-3 backdrop-blur-xl md:hidden">
+            <div className="flex flex-col gap-1 text-sm text-zinc-300">
+              <a href="#produk" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/[0.05] hover:text-white">Produk</a>
+              <a href="#logika" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/[0.05] hover:text-white">Arsitektur</a>
+              <a href="#penggunaan" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/[0.05] hover:text-white">API Docs</a>
+              <a href="#integrasi" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/[0.05] hover:text-white">Integrasi Client</a>
+              <a href="/playground" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/[0.05] hover:text-white">Playground</a>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="relative mx-auto max-w-6xl px-4 sm:px-6">
         {/* Centered Laravel-inspired Editorial Hero */}
-        <section id="produk" className="pt-20 pb-16 text-center sm:pt-28 sm:pb-20">
-          <h1 className="mx-auto max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.08]">
+        <section id="produk" className="pt-12 pb-14 text-center sm:pt-24 sm:pb-20">
+          <h1 className="mx-auto max-w-4xl text-3xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.08]">
             Single Sign-On Zero-Trust untuk aplikasi modern.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg font-normal leading-relaxed text-zinc-400 sm:text-xl">
+          <p className="mx-auto mt-5 max-w-2xl text-base font-normal leading-relaxed text-zinc-400 sm:mt-6 sm:text-xl">
             Dibangun di atas Laravel 13 untuk menggantikan Bearer Token konvensional. Setiap sesi terikat
             kunci perangkat (DPoP), tahan <em>race condition</em>, dan dapat dicabut seketika.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button className="h-11 bg-[#FF4F18] px-6 text-sm font-semibold text-white hover:bg-[#e54312]" asChild>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:items-center">
+            <Button className="h-11 w-full bg-[#FF4F18] px-6 text-sm font-semibold text-white hover:bg-[#e54312] sm:w-auto" asChild>
               <a href="#integrasi">
                 Mulai Integrasi
                 <ArrowRight className="ml-2 h-4 w-4" />
               </a>
             </Button>
-            <Button variant="outline" className="h-11 border-white/15 bg-white/[0.03] px-6 text-sm text-zinc-200 hover:bg-white/[0.08]" asChild>
+            <Button variant="outline" className="h-11 w-full border-white/15 bg-white/[0.03] px-6 text-sm text-zinc-200 hover:bg-white/[0.08] sm:w-auto" asChild>
               <a href="/playground">Coba Interactive Flow</a>
             </Button>
           </div>
 
           {/* Laptop Screen Mockup (Motion Graphic Video Preview) */}
-          <div className="mx-auto mt-14 max-w-4xl px-2 sm:px-0">
+          <div className="mx-auto mt-10 max-w-4xl sm:mt-14">
             {/* Laptop Lid & Bezel */}
-            <div className="relative mx-auto rounded-t-[22px] border border-white/15 bg-gradient-to-b from-[#1a1a1f] to-[#101014] p-2.5 pb-4 shadow-[0_28px_80px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] sm:p-3.5 sm:pb-5">
+            <div className="relative mx-auto rounded-t-[16px] border border-white/15 bg-gradient-to-b from-[#1a1a1f] to-[#101014] p-2 pb-3 shadow-[0_28px_80px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] sm:rounded-t-[22px] sm:p-3.5 sm:pb-5">
               {/* Top Webcam Dot + Fullscreen link */}
               <div className="mb-2 flex items-center justify-between px-2">
                 <span className="font-mono text-[10px] text-zinc-500">tarsier-sso-flow.gif</span>
-                <div className="h-1.5 w-12 rounded-sm bg-zinc-800/90" />
+                <div className="hidden h-1.5 w-12 rounded-sm bg-zinc-800/90 sm:block" />
                 <a
                   href="/motion/tarsier-sso-flow.html"
                   className="font-mono text-[10px] text-zinc-400 transition-colors hover:text-white"
@@ -509,7 +533,7 @@ const HomeApp: React.FC = () => {
               </div>
 
               {/* Inner Screen */}
-              <div className="overflow-hidden rounded-[10px] border border-white/10 bg-black shadow-inner">
+              <div className="overflow-hidden rounded-[8px] border border-white/10 bg-black shadow-inner sm:rounded-[10px]">
                 <img
                   src="/motion/tarsier-sso-flow.gif"
                   alt="TarsierSSO Zero-Trust SSO Flow"
@@ -519,8 +543,8 @@ const HomeApp: React.FC = () => {
             </div>
 
             {/* Laptop Hinge & Aluminum Base */}
-            <div className="relative -mx-3 h-3.5 rounded-b-xl border border-t-0 border-white/15 bg-gradient-to-b from-[#27272e] via-[#18181d] to-[#0e0e12] shadow-[0_18px_40px_rgba(0,0,0,0.9)] sm:-mx-6 sm:h-4">
-              <div className="mx-auto h-1.5 w-20 rounded-b-md border-x border-b border-white/10 bg-[#111115] sm:w-28" />
+            <div className="relative mx-0 h-3 rounded-b-xl border border-t-0 border-white/15 bg-gradient-to-b from-[#27272e] via-[#18181d] to-[#0e0e12] shadow-[0_18px_40px_rgba(0,0,0,0.9)] sm:-mx-6 sm:h-4">
+              <div className="mx-auto h-1.5 w-16 rounded-b-md border-x border-b border-white/10 bg-[#111115] sm:w-28" />
             </div>
           </div>
         </section>
@@ -593,7 +617,7 @@ const HomeApp: React.FC = () => {
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Logika Aplikasi</h2>
             </div>
 
-            <div role="tablist" className="inline-flex rounded-lg border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md">
+            <div role="tablist" className="flex w-full overflow-x-auto rounded-lg border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md sm:inline-flex sm:w-auto">
               {(
                 [
                   { id: "auth", label: "Alur Autentikasi" },
@@ -607,7 +631,7 @@ const HomeApp: React.FC = () => {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     activeTab === tab.id ? "bg-white text-black" : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -677,17 +701,17 @@ const HomeApp: React.FC = () => {
         </section>
 
         {/* Client Integration Guide (Laravel-inspired 2-column docs) */}
-        <section id="integrasi" className="border-t border-white/[0.08] py-20">
-          <div className="mb-12">
+        <section id="integrasi" className="border-t border-white/[0.08] py-14 sm:py-20">
+          <div className="mb-8 sm:mb-12">
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Panduan Setup &amp; Integrasi Client
             </h2>
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-[240px_1fr]">
-            {/* Left Laravel-style vertical rail */}
-            <aside className="lg:sticky lg:top-24 lg:self-start">
-              <div className="border-l border-white/[0.1]">
+          <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-10">
+            {/* Horizontal scrollable pills on mobile, vertical rail on desktop */}
+            <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+              <div className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-0 lg:border-l lg:border-white/[0.1] lg:pb-0">
                 {(
                   [
                     { id: "install", label: "Install Server SSO" },
@@ -703,10 +727,10 @@ const HomeApp: React.FC = () => {
                       key={item.id}
                       type="button"
                       onClick={() => setGuideStep(item.id)}
-                      className={`-ml-[1px] block w-full border-l-2 py-2.5 pl-4 text-left text-[15px] transition-colors ${
+                      className={`shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-2 text-left text-xs transition-colors lg:-ml-[1px] lg:block lg:w-full lg:rounded-none lg:border-0 lg:border-l-2 lg:px-0 lg:py-2.5 lg:pl-4 lg:text-[15px] ${
                         active
-                          ? "border-white font-semibold text-white"
-                          : "border-transparent font-normal text-zinc-500 hover:text-zinc-300"
+                          ? "border-white/30 bg-white/10 font-semibold text-white lg:border-white lg:bg-transparent"
+                          : "border-white/10 bg-white/[0.02] font-normal text-zinc-400 hover:text-zinc-200 lg:border-transparent lg:bg-transparent lg:text-zinc-500 lg:hover:text-zinc-300"
                       }`}
                     >
                       {item.label}
@@ -875,7 +899,7 @@ TARSIER_REDIRECT_URI=https://app-b.test/sso/callback`}
 
       <footer className="border-t border-white/[0.08] pt-8 pb-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="h-40 w-full sm:h-56 md:h-64">
+          <div className="h-28 w-full sm:h-48 md:h-64">
             <FluidType
               lines={["TARSIERSSO"]}
               colors={["#1e293b", "#94a3b8", "#c2410c", "#FF4F18"]}
@@ -894,7 +918,7 @@ TARSIER_REDIRECT_URI=https://app-b.test/sso/callback`}
               <span>© {new Date().getFullYear()} TarsierSSO. All rights reserved.</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-zinc-400">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-zinc-400">
               <a href="#produk" className="transition-colors hover:text-white">Produk</a>
               <a href="#logika" className="transition-colors hover:text-white">Arsitektur</a>
               <a href="#penggunaan" className="transition-colors hover:text-white">API Docs</a>

@@ -67,14 +67,14 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, filename, language }
 
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#09090b]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-      <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-4 py-2.5">
-        <div className="flex items-center gap-2 font-mono text-xs text-zinc-300">
-          <FileCode2 className="h-3.5 w-3.5 text-[#FF4F18]" />
-          <span>{filename}</span>
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3 py-2.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-zinc-300">
+          <FileCode2 className="h-3.5 w-3.5 shrink-0 text-[#FF4F18]" />
+          <span className="truncate">{filename}</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 sm:inline-flex">
             {language}
           </span>
           <button
